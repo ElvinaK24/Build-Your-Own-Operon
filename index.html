@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Build Your Own Operon</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧬</text></svg>">
+<style>
+:root{--bg:#f2f6f3;--surf:#ffffff;--ink:#14231c;--mute:#566a60;--line:#c9d8cf;--accent:#0f7b5f;--accent-ink:#ffffff;--warn:#b4531a;--bad:#b3261e;--good:#17703f;--rep:#c0392b;--cap:#2c6fb7;--camp:#c98a00;--pol:#6b4fb3;--lac:#2e9c6a;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a15;--surf:#17261f;--ink:#e6f1ea;--mute:#9bb2a6;--line:#2c4237;--accent:#4fd1a1;--accent-ink:#062018;--warn:#e08a4a;--bad:#ff8a80;--good:#6fdc9c;--rep:#ef6b5b;--cap:#6aa8ee;--camp:#e8b630;--pol:#a68cf0;--lac:#5fd0a0}}
+:root[data-theme="dark"]{--bg:#0f1a15;----surf:#17261f;--ink:#e6f1ea;--mute:#9bb2a6;--line:#2c4237;--accent:#4fd1a1;--accent-ink:#062018;--warn:#e08a4a;--bad:#ff8a80;--good:#6fdc9c;--rep:#ef6b5b;--cap:#6aa8ee;--camp:#e8b630;--pol:#a68cf0;--lac:#5fd0a0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Georgia,"Iowan Old Style","Palatino Linotype",serif}
+h1,h2,h3,button,.tab,label,select,.sans{font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:1.9rem;margin:6px 0 2px;letter-spacing:-.01em}
+h2{font-size:1.3rem;margin:0 0 6px}
+h3{font-size:1.02rem;margin:0 0 4px}
+p{margin:.4em 0 .8em;max-width:68ch}
+.sub{color:var(--mute);margin:0 0 14px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 18px}
+.tab{flex:1 1 150px;border:2px solid var(--line);background:var(--surf);color:var(--ink);padding:9px 12px;border-radius:10px;cursor:pointer;font-size:.95rem;text-align:left}
+.tab[aria-selected="true"]{border-color:var(--accent);box-shadow:inset 0 -4px 0 var(--accent)}
+.tab small{display:block;color:var(--mute)}
+.panel{background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:18px}
+.crew{background:var(--bg);border:1px dashed var(--line);border-radius:10px;padding:8px 12px;margin:0 0 14px;font-size:.93rem}
+button{font-size:.95rem;cursor:pointer}
+.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:8px;padding:9px 16px;font-weight:700}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+:focus-visible{outline:3px solid var(--cap);outline-offset:2px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0 18px}
+.card{border:2px solid var(--line);border-radius:12px;background:var(--bg);padding:10px;text-align:center;cursor:pointer;color:var(--ink);min-height:200px}
+.card svg{width:84px;height:70px}
+.card .back{font-size:.84rem;text-align:left;line-height:1.4}
+.card[aria-pressed="true"]{border-color:var(--accent)}
+.quiz{display:grid;gap:8px;margin:10px 0}
+.q{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.q span{flex:1 1 260px}
+select{padding:6px;border-radius:6px;border:2px solid var(--line);background:var(--surf);color:var(--ink);max-width:100%}
+.ok{color:var(--good);font-weight:700}.no{color:var(--bad);font-weight:700}
+.tray,.slots{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 14px}
+.part{border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:8px 12px;font-weight:700;min-width:76px}
+.part.sel{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent)}
+.part.used{opacity:.35}
+.slot{flex:1 1 100px;min-height:62px;border:2px dashed var(--line);border-radius:8px;padding:6px;text-align:center;background:transparent;color:var(--ink);font-size:.85rem}
+.slot.filled{border-style:solid}.slot.right{border-color:var(--good)}.slot.wrong{border-color:var(--bad)}
+.slot b{display:block}
+.sim{margin-top:14px;border-top:2px solid var(--line);padding-top:14px}
+.sliders{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:8px 0}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.stage{overflow-x:auto}
+.stage svg{width:100%;min-width:560px;height:auto;background:var(--bg);border-radius:10px;border:1px solid var(--line)}
+.meter{height:20px;background:var(--bg);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--lac);width:0;transition:width .35s}
+.note{background:var(--bg);border-left:5px solid var(--accent);padding:8px 12px;border-radius:6px;margin:10px 0}
+.scen{border:1px solid var(--line);border-radius:10px;padding:12px;margin:0 0 10px;background:var(--bg)}
+.scen .opts{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.opt{border:2px solid var(--line);background:var(--surf);color:var(--ink);border-radius:8px;padding:6px 12px}
+.opt.picked{border-color:var(--accent)}
+.tag{display:inline-block;background:var(--warn);color:#fff;border-radius:6px;padding:0 8px;font-size:.8rem;font-family:"Trebuchet MS",system-ui,sans-serif}
+.timer{font-size:2.2rem;font-family:"Trebuchet MS",system-ui,sans-serif;font-weight:700}
+ol.qs li{margin-bottom:10px}
+:root:root:root{--cap:#6c3fc5;--pol:#5f6b7a;--cm:#e75480}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>Build Your Own Operon</h1>
+<p class="sub">A three-stage team game on lac operon regulation. By the end you can predict what <i>E. coli</i> does with lactose and glucose.</p>
+<div class="tabs" role="tablist" id="tabs"></div>
+<div id="view"></div>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+let stage=0;
+const done=[false,false,false];
+
+/* ---------- Stage 1 data ---------- */
+const MOL=[
+{id:"rep",n:"Lac repressor",c:"var(--rep)",d:"Protein made by the lacI gene. It binds the operator and blocks RNA polymerase when lactose is absent.",clue:"Sits on the operator and blocks transcription",
+ svg:`<ellipse cx="30" cy="38" rx="18" ry="22" fill="var(--rep)"/><ellipse cx="56" cy="38" rx="18" ry="22" fill="var(--rep)" opacity=".7"/><circle cx="43" cy="62" r="6" fill="var(--bg)"/>`},
+{id:"allo",n:"Allolactose",c:"var(--camp)",d:"A form of lactose made inside the cell. It is the inducer: it binds the repressor and pulls it off the operator.",clue:"The inducer that binds the repressor",
+ svg:`<polygon points="26,10 46,32 26,54 6,32" fill="var(--camp)"/><polygon points="58,18 78,40 58,62 38,40" fill="var(--camp)" opacity=".7"/>`},
+{id:"cap",n:"CAP (catabolite activator protein)",c:"var(--cap)",d:"A DNA-binding activator. Together with cAMP it binds the CAP site and helps RNA polymerase start, so it raises transcription.",clue:"Activator that binds DNA only when cAMP is attached",
+ svg:`<rect x="12" y="16" width="26" height="44" rx="12" fill="var(--cap)"/><rect x="46" y="16" width="26" height="44" rx="12" fill="var(--cap)" opacity=".7"/>`},
+{id:"camp",n:"cAMP",c:"var(--camp)",d:"A small signal molecule that builds up when glucose is low. It binds CAP and switches it on.",clue:"Signal that rises when glucose is low",
+ svg:`<circle cx="42" cy="38" r="22" fill="none" stroke="var(--cm)" stroke-width="9"/><circle cx="42" cy="38" r="6" fill="var(--cm)"/><circle cx="68" cy="14" r="7" fill="var(--cm)" opacity=".6"/>`},
+{id:"rnap",n:"RNA polymerase",c:"var(--pol)",d:"The enzyme that reads the genes and makes mRNA. It starts at the promoter. It can be blocked by the repressor or helped by CAP-cAMP.",clue:"Binds the promoter and makes mRNA",
+ svg:`<circle cx="42" cy="38" r="26" fill="var(--pol)"/><circle cx="42" cy="38" r="9" fill="var(--bg)"/><rect x="0" y="58" width="84" height="5" fill="var(--ink)" opacity=".5"/>`}
+];
+const PROD=[
+{id:"bgal",n:"β-galactosidase",d:"Enzyme made from the lacZ gene. It splits lactose into glucose and galactose and converts some lactose into allolactose.",clue:"Enzyme that splits lactose; made from lacZ",
+ svg:`<circle cx="30" cy="26" r="15" fill="var(--lac)"/><circle cx="54" cy="26" r="15" fill="var(--lac)" opacity=".75"/><circle cx="30" cy="50" r="15" fill="var(--lac)" opacity=".75"/><circle cx="54" cy="50" r="15" fill="var(--lac)"/>`},
+{id:"perm",n:"Lactose permease",d:"Membrane transport protein made from the lacY gene. It brings lactose into the cell.",clue:"Membrane protein that imports lactose; made from lacY",
+ svg:`<rect x="0" y="8" width="30" height="54" rx="6" fill="var(--mute)" opacity=".55"/><rect x="54" y="8" width="30" height="54" rx="6" fill="var(--mute)" opacity=".55"/><rect x="26" y="14" width="32" height="42" rx="14" fill="var(--lac)"/><circle cx="42" cy="35" r="7" fill="var(--bg)"/>`},
+{id:"trans",n:"Transacetylase",d:"Enzyme made from the lacA gene. It transfers an acetyl group to certain sugars. Its role in using lactose is less central than the other two enzymes.",clue:"Enzyme made from lacA that adds acetyl groups",
+ svg:`<circle cx="42" cy="22" r="16" fill="var(--lac)"/><circle cx="26" cy="48" r="16" fill="var(--lac)" opacity=".75"/><circle cx="58" cy="48" r="16" fill="var(--lac)" opacity=".55"/>`}];
+const gsvg=(t,c)=>`<rect x="4" y="24" width="76" height="26" rx="5" fill="${c}"/><text x="42" y="43" text-anchor="middle" font-size="15" fill="#fff" font-family="sans-serif">${t}</text><rect x="0" y="54" width="84" height="4" fill="var(--mute)" opacity=".5"/>`;
+const GENES=[
+{id:"lacI",n:"lacI gene",prod:"rep",c:"var(--rep)",d:"DNA that codes for the lac repressor. It has its own promoter and sits next to the operon, not inside it."},
+{id:"lacZ",n:"lacZ gene",prod:"bgal",c:"var(--lac)",d:"Structural gene in the operon. It codes for β-galactosidase."},
+{id:"lacY",n:"lacY gene",prod:"perm",c:"var(--lac)",d:"Structural gene in the operon. It codes for lactose permease."},
+{id:"lacA",n:"lacA gene",prod:"trans",c:"var(--lac)",d:"Structural gene in the operon. It codes for transacetylase."}];
+const GC={lacI:"#a02c8a",lacZ:"#138d75",lacY:"#c8641a",lacA:"#2f55d4"};
+const GSHAPE={lacI:c=>`<rect x="4" y="22" width="76" height="30" rx="14" fill="${c}"/>`,lacZ:c=>`<polygon points="4,22 62,22 80,37 62,52 4,52" fill="${c}"/>`,lacY:c=>`<polygon points="4,37 18,22 66,22 80,37 66,52 18,52" fill="${c}"/>`,lacA:c=>`<polygon points="16,22 80,22 68,52 4,52" fill="${c}"/>`};
+GENES.forEach(g=>{g.c=GC[g.id];g.svg=GSHAPE[g.id](g.c)+`<text x="42" y="42" text-anchor="middle" font-size="15" fill="#fff" font-family="sans-serif">${g.id}</text><rect x="0" y="58" width="84" height="4" fill="var(--mute)" opacity=".5"/>`;});
+PROD[0].svg=`<rect x="12" y="8" width="28" height="27" rx="7" fill="#7cb518"/><rect x="44" y="8" width="28" height="27" rx="7" fill="#7cb518" opacity=".8"/><rect x="12" y="38" width="28" height="27" rx="7" fill="#7cb518" opacity=".8"/><rect x="44" y="38" width="28" height="27" rx="7" fill="#7cb518"/>`;
+PROD[1].svg=`<rect x="0" y="8" width="28" height="54" rx="6" fill="var(--mute)" opacity=".55"/><rect x="56" y="8" width="28" height="54" rx="6" fill="var(--mute)" opacity=".55"/><rect x="24" y="12" width="36" height="46" rx="18" fill="#1aa5c8"/><ellipse cx="42" cy="35" rx="6" ry="14" fill="var(--bg)"/>`;
+PROD[2].svg=`<polygon points="42,10 76,62 8,62" fill="#8b5a2b" stroke="#8b5a2b" stroke-width="6" stroke-linejoin="round"/><circle cx="42" cy="28" r="5" fill="var(--bg)"/><circle cx="28" cy="50" r="5" fill="var(--bg)"/><circle cx="56" cy="50" r="5" fill="var(--bg)"/>`;
+const gbx=(x,id)=>`<svg x="${x}" y="120" width="110" height="34" viewBox="4 22 76 30" preserveAspectRatio="none">${GSHAPE[id](GC[id])}</svg><text x="${x+55}" y="142" text-anchor="middle" font-size="13" fill="#fff" font-family="sans-serif">${id}</text>`;
+const icon=id=>GSHAPE[id]?`<svg viewBox="4 22 76 30" width="46" height="18" aria-hidden="true" style="display:block;margin:0 auto 4px">${GSHAPE[id](GC[id])}</svg>`:"";
+const ALL=MOL.concat(PROD),PNAME=Object.fromEntries(ALL.map(m=>[m.id,m.n]));
+const shuffled=[...ALL].sort(()=>Math.random()-.5);
+const PO=[MOL[0]].concat(PROD);
+const card=m=>`<button class="card" aria-pressed="false"><svg viewBox="0 0 84 70" aria-hidden="true">${m.svg}</svg><h3>${m.n}</h3><div class="back" hidden>${m.d}${m.prod?` <b>Protein: ${PNAME[m.prod]}.</b>`:""}</div><small class="sans">Tap to flip</small></button>`;
+function s1(){
+ return `<div class="panel"><h2>Stage 1: Meet the genes and the machinery</h2>
+ <div class="crew"><b>Crew 1 (five students):</b> split the 12 cards, two or three each. Flip yours and teach it in one sentence. Every gene has a protein product, so find each gene’s partner card. Then take the two quizzes together.</div>
+ <h3>DNA: the genes</h3><div class="cards">${GENES.map(card).join("")}</div>
+ <h3>Proteins and regulators: the machinery</h3><div class="cards">${PO.concat(MOL.slice(1)).map(card).join("")}</div>
+ <h3>Quiz A: which protein does each gene code for?</h3>
+ <div class="quiz">${GENES.map(g=>`<div class="q"><span><b>${g.id}</b></span><select data-ans="${g.prod}" aria-label="Protein coded by ${g.id}"><option value="">Choose…</option>${PO.map(o=>`<option value="${o.id}">${o.n}</option>`).join("")}</select></div>`).join("")}</div>
+ <h3>Quiz B: match the clue to the molecule</h3>
+ <div class="quiz">${shuffled.map(m=>`<div class="q"><span>${m.clue}</span><select data-ans="${m.id}" aria-label="${m.clue}"><option value="">Choose…</option>${ALL.map(o=>`<option value="${o.id}">${o.n}</option>`).join("")}</select></div>`).join("")}</div>
+ <button class="btn" id="chk1">Check answers</button> <span id="r1" role="status"></span>
+ <div class="note">Gene versus machinery: a gene is DNA, and its protein is what does the work. The repressor does not exist until lacI is transcribed and translated. Where does the <b>operator</b> fit? It is a stretch of DNA, not a gene, and it codes for no protein. The repressor binds it. You will build it in Stage 2.</div></div>`;
+}
+function s1wire(){
+ document.querySelectorAll(".card").forEach(c=>c.onclick=()=>{
+  const p=c.getAttribute("aria-pressed")==="true";c.setAttribute("aria-pressed",!p);
+  c.querySelector(".back").hidden=p;});
+ $("#chk1").onclick=()=>{
+  const sel=[...document.querySelectorAll("select[data-ans]")];
+  const n=sel.filter(s=>s.value===s.dataset.ans).length;
+  sel.forEach(s=>s.style.borderColor=s.value===s.dataset.ans?"var(--good)":"var(--bad)");
+  $("#r1").innerHTML=n===sel.length?`<span class="ok">${n} of ${n}. Stage 2 is ready.</span>`:`<span class="no">${n} of ${sel.length}. Re-flip the cards for the red ones and try again.</span>`;
+  if(n===sel.length){done[0]=true;nav();}};
+}
+
+function s1old(){
+ return `<div class="panel"><h2>Stage 1: Meet the molecules</h2>
+ <div class="crew"><b>Crew 1 (five students):</b> each student takes one card, flips it, and teaches it to the group in one sentence. Then answer the quiz together.</div>
+ <div class="cards">${MOL.map(m=>`<button class="card" aria-pressed="false" data-id="${m.id}"><svg viewBox="0 0 84 70" aria-hidden="true">${m.svg}</svg><h3>${m.n}</h3><div class="back" hidden>${m.d}</div><small class="sans">Tap to flip</small></button>`).join("")}</div>
+ <h3>Match the clue to the molecule</h3>
+ <div class="quiz">${shuffled.map(m=>`<div class="q"><span>${m.clue}</span><select data-ans="${m.id}" aria-label="${m.clue}"><option value="">Choose…</option>${MOL.map(o=>`<option value="${o.id}">${o.n}</option>`).join("")}</select></div>`).join("")}</div>
+ <button class="btn" id="chk1">Check answers</button> <span id="r1" role="status"></span>
+ <div class="note">Where does the <b>operator</b> fit? It is not a molecule you carry around. It is a stretch of DNA that the repressor sits on. You will build it in Stage 2.</div></div>`;
+}
+function s1wireold(){
+ document.querySelectorAll(".card").forEach(c=>c.onclick=()=>{
+  const p=c.getAttribute("aria-pressed")==="true";c.setAttribute("aria-pressed",!p);
+  c.querySelector(".back").hidden=p;});
+ $("#chk1").onclick=()=>{
+  const sel=[...document.querySelectorAll("select[data-ans]")];
+  const n=sel.filter(s=>s.value===s.dataset.ans).length;
+  sel.forEach(s=>s.style.borderColor=s.value===s.dataset.ans?"var(--good)":"var(--bad)");
+  $("#r1").innerHTML=n===5?`<span class="ok">5 of 5. Stage 2 is ready.</span>`:`<span class="no">${n} of 5. Re-flip the cards for the red ones and try again.</span>`;
+  if(n===5){done[0]=true;nav();}};
+}
+
+/* ---------- Stage 2 ---------- */
+const PARTS=[
+{id:"capsite",n:"CAP site",h:"DNA where CAP-cAMP binds. It sits just upstream of the promoter."},
+{id:"prom",n:"Promoter",h:"Where RNA polymerase binds to start transcription."},
+{id:"oper",n:"Operator",h:"Where the repressor binds. It overlaps the start of transcription, just after the promoter."},
+{id:"lacZ",n:"lacZ",h:"Structural gene: β-galactosidase splits lactose and makes allolactose."},
+{id:"lacY",n:"lacY",h:"Structural gene: permease brings lactose into the cell."},
+{id:"lacA",n:"lacA",h:"Structural gene: transacetylase, the third gene in the operon."},
+{id:"lacI",n:"lacI",h:"Not part of the operon. It makes the repressor and has its own promoter upstream."}];
+const ORDER=["capsite","prom","oper","lacZ","lacY","lacA"];
+let slots=Array(6).fill(null),held=null;
+
+function s2(){
+ return `<div class="panel"><h2>Stage 2: Assemble the lac operon</h2>
+ <div class="crew"><b>Crew 2 (five new students):</b> pick a part, then pick the slot for it. Read left to right, the direction RNA polymerase travels. One distractor part does not belong. Discuss before every placement.</div>
+ <h3>Parts</h3><div class="tray" id="tray"></div>
+ <h3>Operon, 5′ to 3′</h3><div class="slots" id="slots"></div>
+ <button class="btn" id="chk2">Check my operon</button> <button class="btn ghost" id="rst2">Clear</button>
+ <p id="r2" role="status"></p>
+ <div id="sim"></div></div>`;
+}
+function draw2(){
+ $("#tray").innerHTML=PARTS.map(p=>`<button class="part ${held===p.id?"sel":""} ${slots.includes(p.id)?"used":""}" data-p="${p.id}" title="${p.h}">${icon(p.id)}${p.n}</button>`).join("");
+ $("#slots").innerHTML=slots.map((s,i)=>{const p=PARTS.find(x=>x.id===s);return `<button class="slot ${s?"filled":""}" data-i="${i}" aria-label="Slot ${i+1}">${p?`${icon(p.id)}<b>${p.n}</b>${p.h}`:"Empty slot "+(i+1)}</button>`}).join("");
+ document.querySelectorAll(".part").forEach(b=>b.onclick=()=>{held=held===b.dataset.p?null:b.dataset.p;draw2();});
+ document.querySelectorAll(".slot").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;
+  if(held){slots=slots.map(s=>s===held?null:s);slots[i]=held;held=null;}else slots[i]=null;draw2();});
+}
+function s2wire(){
+ draw2();
+ $("#rst2").onclick=()=>{slots=Array(6).fill(null);held=null;$("#r2").textContent="";draw2();};
+ $("#chk2").onclick=()=>{
+  const els=document.querySelectorAll(".slot");let n=0;
+  slots.forEach((s,i)=>{const ok=s===ORDER[i];if(ok)n++;els[i].classList.add(s?(ok?"right":"wrong"):"wrong");});
+  let msg="";
+  if(slots.includes("lacI"))msg=" LacI is not in the operon: it makes the repressor from its own promoter, upstream.";
+  if(n===6){$("#r2").innerHTML=`<span class="ok">Operon complete.</span> One promoter drives all three genes, so they are made together as one mRNA. Now test it below.`;done[1]=true;nav(true);simShow();}
+  else $("#r2").innerHTML=`<span class="no">${n} of 6 in place.</span>${msg} Hint: regulators first (activator site, then promoter, then operator), then the genes.`;};
+ if(done[1])simShow();
+}
+function level(g,l){const lac=l>=20,lowG=g<30;
+ return{lac,lowG,bound:!lac,cap:lowG,pct:!lac?2:(lowG?100:15)};}
+function simShow(){
+ $("#sim").innerHTML=`<div class="sim"><h3>Test it: set glucose and lactose</h3>
+ <div class="sliders"><label>Glucose: <b id="gv">80</b><input type="range" id="g" min="0" max="100" value="80"></label>
+ <label>Lactose: <b id="lv">0</b><input type="range" id="l" min="0" max="100" value="0"></label></div>
+ <p class="sub">In this model, lactose at 20 or above is enough to make allolactose and lift the repressor. Glucose below 30 is low enough to raise cAMP.</p>
+ <div class="stage" id="svg"></div>
+ <p class="sans">mRNA output: <b id="out"></b></p><div class="meter"><i id="bar"></i></div><div class="note" id="why"></div></div>`;
+ const upd=()=>{const g=+$("#g").value,l=+$("#l").value;$("#gv").textContent=g;$("#lv").textContent=l;
+  const s=level(g,l);$("#svg").innerHTML=dna(s);
+  $("#out").textContent=s.pct<=2?"very low (leaky)":s.pct<50?"low":"high";$("#bar").style.width=s.pct+"%";
+  $("#why").textContent=!s.lac?"No lactose: the repressor sits on the operator and blocks RNA polymerase. Low glucose and CAP-cAMP cannot fix that, so output stays very low."
+   :s.lowG?"Lactose is present, so allolactose pulls the repressor off. Glucose is low, so CAP-cAMP helps RNA polymerase. Output is high."
+   :"Lactose is present, so the repressor is off. But glucose is high, cAMP is low, and CAP is inactive. Output is low.";};
+ $("#g").oninput=upd;$("#l").oninput=upd;upd();
+}
+function dna(s){
+ const bx=(x,w,c,t)=>`<rect x="${x}" y="120" width="${w}" height="34" rx="4" fill="${c}"/><text x="${x+w/2}" y="142" text-anchor="middle" font-size="13" fill="#fff" font-family="sans-serif">${t}</text>`;
+ let o=`<svg viewBox="0 0 640 230" role="img" aria-label="Lac operon with current regulator state"><rect x="10" y="150" width="620" height="6" fill="var(--mute)" opacity=".4"/>`;
+ o+=bx(30,60,"var(--cap)","CAP site")+bx(100,70,"var(--pol)","Promoter")+bx(180,60,"var(--rep)","Operator")+gbx(250,"lacZ")+gbx(366,"lacY")+gbx(482,"lacA");
+ if(s.cap)o+=`<ellipse cx="60" cy="100" rx="26" ry="16" fill="var(--cap)"/><circle cx="60" cy="100" r="8" fill="var(--cm)"/><text x="60" y="72" text-anchor="middle" font-size="12" fill="var(--ink)" font-family="sans-serif">CAP + cAMP</text>`;
+ else o+=`<text x="60" y="72" text-anchor="middle" font-size="12" fill="var(--mute)" font-family="sans-serif">CAP inactive</text>`;
+ if(s.bound)o+=`<ellipse cx="210" cy="100" rx="34" ry="20" fill="var(--rep)"/><text x="210" y="73" text-anchor="middle" font-size="12" fill="var(--ink)" font-family="sans-serif">Repressor bound</text>`;
+ else o+=`<ellipse cx="226" cy="42" rx="34" ry="18" fill="var(--rep)" opacity=".8"/><polygon points="196,34 208,34 214,44 208,54 196,54 190,44" fill="var(--camp)"/><text x="262" y="30" font-size="12" fill="var(--ink)" font-family="sans-serif">Repressor + allolactose, released</text>`;
+ const rx=s.bound?135:(s.pct>50?250:170);
+ o+=`<circle cx="${s.bound?135:s.pct>50?290:150}" cy="100" r="22" fill="var(--pol)" opacity="${s.bound?.5:1}"/><text x="${s.bound?135:s.pct>50?290:150}" y="104" text-anchor="middle" font-size="11" fill="#fff" font-family="sans-serif">RNAP</text>`;
+ const n=s.pct>50?6:s.pct>5?2:0;
+ for(let i=0;i<n;i++)o+=`<path d="M${300+i*45} 200 q10 -22 20 0 t20 0" fill="none" stroke="var(--lac)" stroke-width="3"/>`;
+ o+=`<text x="10" y="222" font-size="12" fill="var(--mute)" font-family="sans-serif">mRNA made: ${n?"":"almost none"}</text></svg>`;return o;
+}
+
+/* ---------- Stage 3 ---------- */
+const SC=[
+{t:"Lactose 0, glucose 80",a:"vl",e:"No lactose, so the repressor stays on the operator. Very low output."},
+{t:"Lactose 0, glucose 5",a:"vl",e:"CAP-cAMP is active, but with the repressor blocking, there is almost nothing to boost."},
+{t:"Lactose 80, glucose 80",a:"lo",e:"Repressor is off, but low cAMP means CAP is inactive. Transcription is low."},
+{t:"Lactose 80, glucose 5",a:"hi",e:"Repressor is off and CAP-cAMP is active. Both signals say go: high output."},
+{t:"Lactose 80, glucose 5",m:"Mutation: the operator sequence changed so the repressor cannot bind it.",a:"hi",e:"Output is high, as in the normal case. The mutation matters most when lactose is absent."},
+{t:"Lactose 0, glucose 5",m:"Mutation: the operator sequence changed so the repressor cannot bind it.",a:"hi",e:"Nothing blocks the operator, and CAP-cAMP is active. The operon is on even without lactose (constitutive)."},
+{t:"Lactose 80, glucose 5",m:"Mutation: lacI makes a repressor that cannot bind allolactose.",a:"vl",e:"The repressor never lets go of the operator, even with inducer present. Output stays very low."},
+{t:"Lactose 80, glucose 5",m:"Mutation: the CAP binding site is deleted.",a:"lo",e:"The repressor is off, but CAP-cAMP cannot bind the DNA. Output stays at the low, un-boosted level."}];
+const NAME={vl:"Very low",lo:"Low",hi:"High"};
+const picks={};
+function s3old(){
+ return `<div class="panel"><h2>Stage 3: Predict the expression</h2>
+ <div class="crew"><b>Crew 3 (five new students):</b> for each case, name the state of the repressor and of CAP before anyone picks an answer. Then choose the mRNA output of lacZ, lacY, and lacA.</div>
+ ${SC.map((s,i)=>`<div class="scen"><b>Case ${i+1}.</b> ${s.t}. ${s.m?`<span class="tag">${s.m}</span>`:""}
+ <div class="opts">${Object.keys(NAME).map(k=>`<button class="opt" data-i="${i}" data-k="${k}">${NAME[k]}</button>`).join("")}</div><div id="f${i}" role="status"></div></div>`).join("")}
+ <p id="sc3" class="sans"></p></div>
+ <div class="panel" style="margin-top:14px"><h2>Closing discussion</h2>
+ <p>All students, all three crews, together. Take 3 to 5 minutes. Start the timer when you are ready.</p>
+ <ol class="qs"><li>The repressor senses lactose and CAP senses glucose. Why does the cell need both signals to make lots of lacZ, lacY, and lacA?</li>
+ <li>Compare a mutation in the operator with a mutation that stops the repressor from binding DNA. Would you expect the same result when lactose is absent? Explain.</li>
+ <li>A deletion removes the promoter. Predict lacZ, lacY, and lacA output at lactose 80 and glucose 5, and say why lacI is not part of this operon.</li></ol>
+ <div class="timer" id="tm">4:00</div><button class="btn" id="go">Start timer</button> <button class="btn ghost" id="stp">Reset</button></div>`;
+}
+function s3wireold(){
+ const score=()=>{const n=Object.keys(picks).length,c=Object.keys(picks).filter(i=>picks[i]===SC[i].a).length;
+  $("#sc3").innerHTML=`Answered ${n} of ${SC.length}. Correct: ${c}.`+(c===SC.length?` <span class="ok">All correct. Take on the discussion questions.</span>`:"");
+  if(c===SC.length){done[2]=true;nav(true);}};
+ document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+  const i=+b.dataset.i,k=b.dataset.k;picks[i]=k;
+  document.querySelectorAll(`.opt[data-i="${i}"]`).forEach(x=>x.classList.toggle("picked",x===b));
+  $("#f"+i).innerHTML=k===SC[i].a?`<span class="ok">Correct: ${NAME[k]}.</span> ${SC[i].e}`:`<span class="no">Not quite.</span> Check the repressor first, then CAP.`;
+  score();});
+ Object.keys(picks).forEach(i=>{const b=document.querySelector(`.opt[data-i="${i}"][data-k="${picks[i]}"]`);if(b)b.click();});
+ let t=240,iv=null;const show=()=>{$("#tm").textContent=Math.floor(t/60)+":"+String(t%60).padStart(2,"0")};
+ $("#go").onclick=()=>{clearInterval(iv);iv=setInterval(()=>{if(t>0){t--;show();}else clearInterval(iv);},1000);};
+ $("#stp").onclick=()=>{clearInterval(iv);t=240;show();};
+}
+
+const MUT={none:"Normal cell",op:"Operator mutated (repressor can’t bind it)",lacIdel:"lacI deleted (no repressor made)",super:"lacI super-repressor (can’t bind allolactose)",cap:"CAP site deleted"};
+SC.forEach((s,i)=>Object.assign(s,[{g:80,l:0,mu:"none"},{g:5,l:0,mu:"none"},{g:80,l:80,mu:"none"},{g:5,l:80,mu:"none"},{g:5,l:80,mu:"op"},{g:5,l:0,mu:"op"},{g:5,l:80,mu:"super"},{g:5,l:80,mu:"cap"}][i]));
+function lv3(g,l,m){const lac=l>=20,lowG=g<30,rep=m!=="lacIdel";
+ const bound=rep&&(m==="super"||(m!=="op"&&!lac)),capOn=lowG&&m!=="cap";
+ return{lac,lowG,rep,bound,capOn,m,pct:bound?2:(capOn?100:15)};}
+function dna3(s){
+ const bx=(x,w,c,t)=>`<rect x="${x}" y="120" width="${w}" height="34" rx="4" fill="${c}"/><text x="${x+w/2}" y="142" text-anchor="middle" font-size="13" fill="#fff" font-family="sans-serif">${t}</text>`;
+ const T=(x,y,t,c)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="12" fill="${c||"var(--ink)"}" font-family="sans-serif">${t}</text>`;
+ const hex="<polygon points=\"196,34 208,34 214,44 208,54 196,54 190,44\" fill=\"var(--camp)\"/>";
+ let o=`<svg viewBox="0 0 640 240" role="img" aria-label="Lac operon showing the current state of the repressor and CAP"><rect x="10" y="150" width="620" height="6" fill="var(--mute)" opacity=".4"/>`;
+ o+=(s.m==="cap"?`<rect x="30" y="120" width="60" height="34" rx="4" fill="none" stroke="var(--mute)" stroke-dasharray="4 3"/>${T(60,142,"deleted","var(--mute)")}`:bx(30,60,"var(--cap)","CAP site"))+bx(100,70,"var(--pol)","Promoter")+bx(180,60,"var(--rep)",s.m==="op"?"Op ✕":"Operator")+gbx(250,"lacZ")+gbx(366,"lacY")+gbx(482,"lacA");
+ if(!s.lowG)o+=T(60,72,"cAMP low: CAP inactive","var(--mute)");
+ else if(s.capOn)o+=`<ellipse cx="60" cy="100" rx="26" ry="16" fill="var(--cap)"/><circle cx="60" cy="100" r="8" fill="var(--cm)"/>${T(60,72,"CAP + cAMP bound")}`;
+ else o+=`<ellipse cx="60" cy="70" rx="26" ry="16" fill="var(--cap)" opacity=".6"/><circle cx="60" cy="70" r="8" fill="var(--cm)"/>${T(100,38,"CAP + cAMP: no site to bind")}`;
+ if(!s.rep)o+=T(210,80,"No repressor made","var(--mute)");
+ else if(s.bound){o+=`<ellipse cx="210" cy="100" rx="34" ry="20" fill="var(--rep)"/>${T(210,73,"Repressor on operator")}`;
+  if(s.lac)o+=`<g transform="translate(90,36)">${hex}</g>${T(380,58,"Allolactose can’t bind this repressor")}`;}
+ else{o+=`<ellipse cx="226" cy="42" rx="34" ry="18" fill="var(--rep)" opacity=".8"/>`+(s.lac?hex:"")+T(420,22,s.m==="op"?"Repressor can’t bind the mutated operator":s.lac?"Repressor + allolactose, released":"Repressor free");}
+ const px=s.bound?135:s.pct>50?290:150;
+ o+=`<circle cx="${px}" cy="100" r="22" fill="var(--pol)" opacity="${s.bound?.5:1}"/>${T(px,104,"RNAP","#fff")}`;
+ const n=s.pct>50?6:s.pct>5?2:0;
+ for(let i=0;i<n;i++)o+=`<path d="M${300+i*45} 205 q10 -22 20 0 t20 0" fill="none" stroke="var(--lac)" stroke-width="3"/>`;
+ return o+T(60,225,"mRNA made: "+(n?"":"almost none"),"var(--mute)")+"</svg>";}
+function s3(){
+ return `<div class="panel"><h2>Stage 3: Run the lab bench, then predict</h2>
+ <div class="crew"><b>Crew 3 (five new students), five jobs:</b> (1) glucose slider, (2) lactose slider, (3) cell type, (4) reader: says aloud the state of the repressor and CAP before anyone predicts, (5) recorder: writes down each result.</div>
+ <div id="bench"><h3>Lab bench</h3>
+ <div class="sliders"><label>Glucose: <b id="gv3">80</b><input type="range" id="g3" min="0" max="100" value="80"></label>
+ <label>Lactose: <b id="lv3">0</b><input type="range" id="l3" min="0" max="100" value="0"></label></div>
+ <label class="sans">Cell type: <select id="mu3">${Object.entries(MUT).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select></label>
+ <div class="stage" id="svg3"></div>
+ <ul id="st3" class="sans"></ul>
+ <p class="sans">mRNA output: <b id="out3"></b></p><div class="meter"><i id="bar3"></i></div></div>
+ <div class="note"><b>Threshold hunt.</b> Move the sliders on a normal cell and watch the repressor and CAP. At what lactose level does the repressor first let go? Below what glucose level does CAP switch on?<div class="q" style="margin-top:8px"><label>Lactose ≥ <input type="number" id="tl" min="0" max="100" style="width:70px"></label><label>Glucose &lt; <input type="number" id="tg" min="0" max="100" style="width:70px"></label><button class="btn" id="thr">Check</button><span id="thr-r" role="status"></span></div></div>
+ <h3>Predict the expression</h3><p class="sub">Load a case on the bench to watch it, or predict first and then test yourselves.</p>
+ ${SC.map((s,i)=>`<div class="scen"><b>Case ${i+1}.</b> ${s.t}. ${s.m?`<span class="tag">${s.m}</span>`:""} <button class="btn ghost load" data-i="${i}">Load on bench</button>
+ <div class="opts">${Object.keys(NAME).map(k=>`<button class="opt" data-i="${i}" data-k="${k}">${NAME[k]}</button>`).join("")}</div><div id="f${i}" role="status"></div></div>`).join("")}
+ <p id="sc3" class="sans"></p></div>
+ <div class="panel" style="margin-top:14px"><h2>Closing discussion</h2>
+ <p>All students, all three crews, together. Take 3 to 5 minutes. Start the timer when you are ready.</p>
+ <ol class="qs"><li>The repressor senses lactose and CAP senses glucose. Why does the cell need both signals to make lots of lacZ, lacY, and lacA?</li>
+ <li>Compare a mutation in the operator with a mutation that stops the repressor from binding DNA. Would you expect the same result when lactose is absent? Explain.</li>
+ <li>A deletion removes the promoter. Predict lacZ, lacY, and lacA output at lactose 80 and glucose 5, and say why lacI is not part of this operon.</li></ol>
+ <div class="timer" id="tm">4:00</div><button class="btn" id="go">Start timer</button> <button class="btn ghost" id="stp">Reset</button></div>`;
+}
+function s3wire(){
+ const upd=()=>{const g=+$("#g3").value,l=+$("#l3").value,m=$("#mu3").value;
+  $("#gv3").textContent=g;$("#lv3").textContent=l;
+  const s=lv3(g,l,m);$("#svg3").innerHTML=dna3(s);
+  $("#out3").textContent=s.pct<=2?"very low (leaky)":s.pct<50?"low":"high";$("#bar3").style.width=s.pct+"%";
+  $("#st3").innerHTML=`<li><b>Lactose ${l}:</b> allolactose ${s.lac?"is made and can bind the repressor":"is absent"}.</li>
+  <li><b>Repressor:</b> ${!s.rep?"not made":s.bound?"sitting on the operator, blocking RNA polymerase":"not on the operator"}.</li>
+  <li><b>Glucose ${g}:</b> cAMP is ${s.lowG?"high":"low"}. CAP is ${s.capOn?"bound at its site and helping RNA polymerase":s.lowG?"active but has no site to bind":"inactive"}.</li>`;};
+ ["#g3","#l3"].forEach(id=>$(id).oninput=upd);$("#mu3").onchange=upd;upd();
+ $("#thr").onclick=()=>{const a=+$("#tl").value,b=+$("#tg").value,okA=$("#tl").value!==""&&a===20,okB=$("#tg").value!==""&&(b===30||b===29);
+  $("#thr-r").innerHTML=okA&&okB?`<span class="ok"> Both right: lactose of 20 or more, glucose below 30 (in this model).</span>`:`<span class="no"> ${okA?"Lactose is right. ":"Lactose is off: sweep the slider on a normal cell and watch the repressor. "}${okB?"Glucose is right.":"Glucose is off: sweep it with lactose high and watch CAP."}</span>`;};
+ document.querySelectorAll(".load").forEach(b=>b.onclick=()=>{const c=SC[+b.dataset.i];
+  $("#g3").value=c.g;$("#l3").value=c.l;$("#mu3").value=c.mu;upd();$("#bench").scrollIntoView({behavior:"smooth"});});
+ const score=()=>{const n=Object.keys(picks).length,c=Object.keys(picks).filter(i=>picks[i]===SC[i].a).length;
+  $("#sc3").innerHTML=`Answered ${n} of ${SC.length}. Correct: ${c}.`+(c===SC.length?` <span class="ok">All correct. Take on the discussion questions.</span>`:"");
+  if(c===SC.length){done[2]=true;nav(true);}};
+ document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+  const i=+b.dataset.i,k=b.dataset.k;picks[i]=k;
+  document.querySelectorAll(`.opt[data-i="${i}"]`).forEach(x=>x.classList.toggle("picked",x===b));
+  $("#f"+i).innerHTML=k===SC[i].a?`<span class="ok">Correct: ${NAME[k]}.</span> ${SC[i].e}`:`<span class="no">Not quite.</span> Check the repressor first, then CAP. Load the case on the bench to see.`;
+  score();});
+ Object.keys(picks).forEach(i=>{const b=document.querySelector(`.opt[data-i="${i}"][data-k="${picks[i]}"]`);if(b)b.click();});
+ let t=240,iv=null;const show=()=>{$("#tm").textContent=Math.floor(t/60)+":"+String(t%60).padStart(2,"0")};
+ $("#go").onclick=()=>{clearInterval(iv);iv=setInterval(()=>{if(t>0){t--;show();}else clearInterval(iv);},1000);};
+ $("#stp").onclick=()=>{clearInterval(iv);t=240;show();};
+}
+
+/* ---------- Shell ---------- */
+const T=[["Stage 1","Molecules"],["Stage 2","Assemble"],["Stage 3","Predict"]];
+function nav(keep){
+ $("#tabs").innerHTML=T.map((t,i)=>`<button class="tab" role="tab" aria-selected="${i===stage}" data-i="${i}">${done[i]?"✓ ":""}${t[0]}<small>${t[1]}</small></button>`).join("");
+ document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{stage=+b.dataset.i;render();});
+}
+function render(){
+ nav();$("#view").innerHTML=[s1,s2,s3][stage]();[s1wire,s2wire,s3wire][stage]();
+}
+render();
+</script>
+</body>
+</html>
